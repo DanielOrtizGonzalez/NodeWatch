@@ -9,8 +9,8 @@ En infraestructures on múltiples dispositius conviuen alhora generan fluxos con
 ## Característiques principals
 
 <ul type="caracteristiques">
- <li>__Validació automàtica d'inici:__ Analitza les primeres 30 lectures d'un sensor nou per certificar que transmet a temps, dins de rang i amb variabilitat abans de marcar-lo com actiu</li>
- <li>__Detecció d'anomalies en temps real:__ Identifica valors fora de límit, pics estadístics, sensors penjats i falles sinlecioses</li>
- <li>__Sistema d'alertes:__ Notifica automàticament al responsable del sistema quan es detecta una incidència o s'emet l'informe diari d'estat.</li>
- <li>__Panell de control web:__ Interfície amb accés protegiut per credencials per consultar l'estat actual de cada dispositiu, l'historial de lectures, els gràfics i el registre d'alertes.</li>
+ <li>**Validació automàtica d'inici:** Analitza les primeres 30 lectures d'un sensor nou per certificar que transmet a temps, dins de rang i amb variabilitat abans de marcar-lo com actiu</li>
+ <li>**Detecció d'anomalies en temps real:** Identifica valors fora de límit, pics estadístics, sensors penjats i falles sinlecioses</li>
+ <li>**Sistema d'alertes:** Notifica automàticament al responsable del sistema quan es detecta una incidència o s'emet l'informe diari d'estat.</li>
+ <li>**Panell de control web:** Interfície amb accés protegiut per credencials per consultar l'estat actual de cada dispositiu, l'historial de lectures, els gràfics i el registre d'alertes.</li>
 </ul>
