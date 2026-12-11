@@ -23,14 +23,15 @@ def inicialitzar_db():
                 if INTEGER PRIMARY KEY AUTOINCREMENT,
                 nombre TEXT NOT NULL,
                 email TEXT UNIQUE NOT NULL
+                contrasenya TEXT NOT NULL
                 )
             """)
 
-def afegir_usuaris(nom, email):
+def afegir_usuaris(nom, email, contrasenya):
     with connectar() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "INSERT INTO usuaris (nombre, email) VALUES (?, ?)"
+            "INSERT INTO usuaris (nombre, email, contrasenya) VALUES (?, ?, ?)"
         )
 
 def obtindre_usuaris():
