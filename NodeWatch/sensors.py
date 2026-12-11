@@ -1,1 +1,0 @@
-### Codi per afegir sensors
