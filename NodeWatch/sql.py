@@ -12,7 +12,7 @@ def connectar():
 
     conn.row_factory = sqlite3.Row
 
-    conn.row_factory("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 def inicialitzar_db():
@@ -79,7 +79,6 @@ def inicialitzar_db():
                 )
             """)
         conn.commit()
-
 
 # Funcions per als usuaris a la base de dades, afegir, trobar, mostrar tots.
 def afegir_usuaris(nom, email, contrasenya_hash):
@@ -231,3 +230,4 @@ def resoldre_alerta(alerta_id):
             UPDATE alertes SET resolta = 1 WHERE id = ?
         """, (alerta_id))
         conn.commit()
+
