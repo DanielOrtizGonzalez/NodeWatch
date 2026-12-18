@@ -128,3 +128,4 @@ def enviar_resum_24():
         """
         # Enviarem el mail.
         enviar_correu(email, assumpte, cos)
+

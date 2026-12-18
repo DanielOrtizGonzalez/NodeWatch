@@ -46,4 +46,13 @@ def validar_calibracio_inicial(sensor, lectures_row):
 
 
 def processar_nova_lectura(codi_sensor, valor, data_hora=None):
+    # Actualitzar la lectura del sensor i comprovar si hi ha anomalies
     
+    if data_hora == None:
+        data_hora = datetime.strftime("%Y-%m-%d %H:%M:%S")
+    
+    sensor = sql.obtindre_sensor_codi(codi_sensor)
+
+    if sensor == None:
+        print(f"Lectura de sensor ignorada: {codi_sensor}")
+        
