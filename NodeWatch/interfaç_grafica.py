@@ -1,119 +1,196 @@
-#############################################################################
-#En principi el codi funciona be, nomes falten les funcions per comprobar que existeix l'usuari i per guardar l'usuari, que han d'estar a la carpeta sql
-#############################################################################
-
 #tkinter es un modul que permet crear interfaços grafiques
 import tkinter as tk
-from sql import afegir_usuaris
+from tkinter import messagebox, ttk
+import sql
+import user
+import sensors
 
 finestra = tk.Tk()
-resultat = tk.IntVar(value = None)
 finestra.title("NodeWatch")
-finestra.geometry("600x500")
-acció = tk.IntVar(value = None)
+finestra.geometry("500x350")
 
-#S'ha d'acabar la funció, es necesita accedir a la base de dades
-def comprobació_dades(Hola, Adeu):
-    return 1
+# Funcio per netejar la finestra i carregar la següent.
+def netejar_finestra():
+    for widget in finestra.winfo_children():
+        widget.destroy()
 
-#Aquesta funció serveix per iniciar sessió, mostrant per pantalla els widgets per introduir l'email, la contrasenya i un boto per accedir, tambe comproba que les credencials existeixin.
+# Funcio per declarar error.
+def etiqueta_error():
+    etiqueta = tk.Label(
+        finestra,
+        text="",
+        fg="red"
+    )
+    etiqueta.pack(pady=5)
+    return etiqueta
+
+# Funcio per a la pantalla princiopal.
+def pantalla_incial():
+    netejar_finestra()
+    
+    tk.Label(
+        finestra,
+        text="NodeWatch",
+        font=("Arial", 20, "bold")
+    ).pack(pady=30)
+
+    tk.Button(
+        finestra,
+        text="Iniciar Sessió",
+        width=20,
+        height=2,
+        command=iniciar_sessio
+    ).pack(pady=10)
+
+    tk.Button(
+        finestra,
+        text="Inscriure's",
+        width=20,
+        height=2,
+        command=inscripcio
+    ).pack(pady=10)
+
+# Funcio per a la pantalla principal un cop s'hagi iniciat sessió.
+def mostrar_panell_principal(usuari):
+    netejar_finestra()
+    tk.Label(
+        finestra,
+        text = f"Benvingut/da, {usuari['nom']}!",
+        font = ("Arial", 14, "bold")
+    ).pack(pady=20)
+    tk.Label(
+        finestra,
+        text="Accedint al panell de control de NodeWatch..."
+    ).pack(pady=20)
+
+# Funció per a la pantalla d'inici de sessió.
 def iniciar_sessio():
-    
-    #Serveix per borrar els widgets de la finestra
-    for widget in finestra.winfo_children():
-        widget.destroy()
-    #=============================
-    tk.Label(finestra, text="Introdueix el teu email: ").grid(column=0, row=0, sticky="w")
-    email = tk.Entry(finestra)
-    email.grid(column=0, row=1)
-    tk.Label(finestra, text="Introdueix la teva contrasenya: ").grid(column=0, row=2, sticky="w")
-    contrasenya = tk.Entry(finestra)
-    contrasenya.grid(column=0, row=3)
-    tk.Button(finestra, text="Accedir", command=lambda: confirmació(email, contrasenya)).grid(column=1, row=1, sticky="e")
-    etiqueta_error = tk.Label(finestra, text="Gmail inexistent o contrasenya equivocada!", fg="red")
-    etiqueta_error.grid(column=3, row=2, sticky="w")
-    etiqueta_error.grid_remove()
-    while True:
-        finestra.wait_variable(resultat)
-        if resultat.get() == 0:
-            return 1
+    netejar_finestra()
 
-        else:    
-            
-            
-            etiqueta_error.grid()
-            
-            
+    tk.Label(
+        finestra,
+        text="Inciar Sessió",
+        font=("Arial", 14, "bold"),   
+    ).pack(pady=15)
 
-#Aquesta funció serveix per confirmar que esta a la base de dades, s'ha d'acabar
-def confirmació(email, contrasenya):
-    gmail = email.get().strip()
-    clau = contrasenya.get().strip()
-    if comprobació_dades(gmail, clau) == 1:
-        resultat.set(0)
-    else:
-        resultat.set(1)
+    tk.Label(
+        finestra,
+        text="Introdueix el teu email:"
+    ).pack()
+    entry_email = tk.Entry(finestra, width=30)
+    entry_email.pack(pady=5)
 
+    tk.Label(
+        finestra,
+        text="Introdueix la teva contrasenya:"
+    ).pack()
+    entry_pass = tk.Entry(finestra, width=30, show="*")
+    entry_pass.pack(pady=5)
 
-#Aquesta funcio agafa les dades de l'usuari per comprobar que encara no s'ha inscrit i per guardarles a la base de dades
-def inscripció():
-    #Serveix per borrar els widgets de la finestra
-    for widget in finestra.winfo_children():
-        widget.destroy()
-    #=============================00
-    tk.Label(finestra, text="Introdueix el teu nom: ").grid(column=0, row=0, sticky="w")
-    nom = tk.Entry(finestra)
-    nom.grid(column=0, row=1)
-    tk.Label(finestra, text="Introdueix el teu email: ").grid(column=0, row=2, sticky="w")
-    email = tk.Entry(finestra)
-    email.grid(column=0, row=3)
-    tk.Label(finestra, text="Introdueix la teva contrasenya: ").grid(column=0, row=4, sticky="w")
-    contrasenya = tk.Entry(finestra)
-    contrasenya.grid(column=0, row=5)
-    tk.Button(finestra, text="Accedir", command=lambda: confirmació(email, contrasenya)).grid(column=0, row=6, sticky="e")
-    etiqueta_error = tk.Label(finestra, text="Gmail ja existeix", fg="red")
-    etiqueta_error.grid(column=3, row=2, sticky="w")
-    etiqueta_error.grid_remove()
-    while True:
-        finestra.wait_variable(resultat)
-        if resultat.get() == 1:
-            afegir_usuaris(nom, email, contrasenya)
-            return 1
+    error = etiqueta_error()
 
-        else:    
-            
-            etiqueta_error.grid()
-            
+    def comprovar_login():
+        correu = entry_email.get().strip()
+        clau = entry_pass.get().strip()
+        usuari = user.verificar_login(correu, clau)
+        if usuari:
+            mostrar_panell_principal(usuari)
+        else:
+            error.config(text="Email inexistent o contrasenya equivocada!")
+    tk.Button(
+        finestra, 
+        text="Accedir", 
+        width=15, 
+        command=comprovar_login
+    ).pack(pady=10)
+    tk.Button(
+        finestra,
+        text="Tornar",
+        width=15,
+        command=pantalla_incial
+    ).pack()
 
-    
-#Aquesta funció crea la pantalla inicial on es pregunta si es vol iniciar sessió, o si es el primer cop, inscriures
-def pantalla_inicial():
-    tk.Button(finestra, text="Iniciar sessió", command=lambda: acció.set(1)).grid(column=0, row=0)
-    tk.Button(finestra, text="Inscriures", command=lambda: acció.set(0)).grid(column=0, row=1)
-    finestra.wait_variable(acció)
-    if acció.get() == 1:
-        return 1
-    elif acció.get() == 0:
-        return 0
+# Funció per poder inscriure's
+def inscripcio():
+    netejar_finestra()
 
+    tk.Label(
+        finestra,
+        text="Crear un compte",
+        font=("Arial", 14, "bold")
+    ).pack(pady=15)
 
-#El seguent bloc es el codi principal de la finestra, de moment nomes recull les dades per iniciar sessió o per inscriures
-######################################
+    tk.Label(
+        finestra,
+        text="Introdueix el teu nom:"
+    ).pack()
+    nom = tk.Entry(finestra, width=30)
+    nom.pack(pady=5)
 
+    tk.Label(
+        finestra, 
+        text="Introdueix el teu email;"
+    ).pack()
+    mail = tk.Entry(finestra, width=30)
+    mail.pack(pady=5)
 
-if pantalla_inicial():
-    if iniciar_sessio():
-        for widget in finestra.winfo_children():
-            widget.destroy()
-        tk.Label(finestra, text="Accedint a la base de dades...").grid(column=0, row=0, sticky="w")
-elif pantalla_inicial() == 0:
-    if inscripció():
-        for widget in finestra.winfo_children():
-            widget.destroy()
-        tk.Label(finestra, text="T'has inscrit correctament").grid(column=0, row=0, sticky="w")
-    
+    tk.Label(
+        finestra,
+        text="Introdueix la teva contrasenya"
+    ).pack()
+    cont = tk.Entry(finestra, width=30)
+    cont.pack(pady=5)
 
+    error = etiqueta_error()
 
+    def registrar():
+        nom2 = nom.get().strip()
+        mail2 = mail.get().strip()
+        cont2 = cont.get().strip()
 
+        if not nom2 or not mail2 or not cont2:
+            error.config(text="Si us plau, omple tots els camps.")
+            return
+
+        if user.registrar_usuari(nom2, mail2, cont2):
+           netejar_finestra()
+
+           tk.Label(
+               finestra,
+               text="Compte creat correctament!",
+               font=("Arial", 14, "bold"),
+               fg="green"
+           ).pack(pady=40)
+           
+           tk.Label(
+                finestra,
+                text="Les teves dades s'han guardat.\nJa pots iniciar sessió amb el teu compte",
+                font=("Arial", 14, "bold")
+           ).pack(pady=10)
+
+           tk.Button(
+               finestra,
+               text="Tornar a l'inici",
+               width=20,
+               height=2,
+               command=pantalla_incial
+           ).pack(pady=20)
+
+        else:
+            error.config(text="Aquest email ja existeix!")
+
+    tk.Button(
+        finestra,
+        text="Incriure's",
+        width=15,
+        command=registrar
+    ).pack(pady=10)
+    tk.Button(
+        finestra,
+        text="Tornar",
+        width=15,
+        command=pantalla_incial
+    ).pack()
+
+pantalla_incial()
 finestra.mainloop()
-######################################
