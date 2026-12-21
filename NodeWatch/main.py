@@ -6,6 +6,8 @@ import json
 import time
 import threading
 import paho.mqtt.client as mqtt
+import simulacio
+import interfaç_grafica
 
 # Fem la configuració incial de MQTT.
 MQTT_BROKER = "broker.hivemq.com"
@@ -62,12 +64,27 @@ def iniciar():
     vigilant.start()
 
     # Configurarem i connectarem amb MQTT.
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-    client.on_connect = on_connect
-    client.on_message = on_connect
+    try:
+        client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+        client.on_connect = on_connect
+        client.on_message = on_message
+        client.connect(MQTT_BROKER, MQTT_PORT, 60)
+        client.loop_start()
+    except Exception as e:
+        print(f"No s'ha pogut connectar a MQTT: {e}")
 
-    client.connect(MQTT_BROKER, MQTT_BROKER, 60)
-    client.loop_forever()
+    fil_simulacio = threading.Thread(
+        target = simulacio.executar_simulació,
+        kwargs = {"interval_segons": 3},
+        daemon = True
+    )
+    fil_simulacio.start()
+
+    if hasattr(interfaç_grafica, "iniciar_app"):
+        interfaç_grafica.inciar_app()
+    else:
+        interfaç_grafica.pantalla_incial()
+        interfaç_grafica.finestra.mainloop()
 
 if __name__ == "__main__":
     iniciar()

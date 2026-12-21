@@ -121,7 +121,7 @@ def afegir_sensors(codi_sensor, nom, tipus, ubicacio, valor_min, valor_max, inte
             cursor = conn.cursor()
             cursor.execute("""
                 INSERT INTO sensors
-                (codi_sensors, nom, tipus, ubicacio, valor_min, valor_max, interval_segons, responsable_id)
+                (codi_sensor, nom, tipus, ubicacio, valor_min, valor_max, interval_segons, responsable_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, (codi_sensor, nom, tipus, ubicacio, valor_min, valor_max, interval_segons, responsable_id))
             conn.commit()
@@ -149,6 +149,12 @@ def obtindre_sensor_codi(codi_sensor):
             WHERE s.codi_sensor = ?
         """, (codi_sensor))
         return cursor.fetchone()
+
+def obtindre_sensor_usuari(usuari_id):
+    with connectar() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM sensors WHERE id = ?", (usuari_id,))
+        return cursor.fetchall()
 
 def actualitzar_estat_sensor(sensor_id, nou_estat, mitjana=None, desviacio=None):
     with connectar() as conn:
@@ -231,3 +237,41 @@ def resoldre_alerta(alerta_id):
         """, (alerta_id))
         conn.commit()
 
+def obtindre_estadistiques_sensor(sensor_id):
+    with connectar() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT
+                SUM(CASE WHEN es_anomalia = 0 THEN 1 ELSE 0 END) AS vegades_actiu,
+                SUM(CASE WHEN es_anomalia = 1 THEN 1 ELSE 0 END) AS vegades_defectuos
+            FROM lectures
+            WHERE sensor_id = ?
+        """, (sensor_id,))
+        fila = cursor.fetchone()
+        return{
+            "actiu": fila["vegades_actiu"] or 0,
+            "defectuos": fila["vegades_defectuos"] or 0
+        }
+
+def temps_sense_fallar(sensor_id):
+    with connectar() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT data_hora FROM alertes
+            WHERE sensor_id = ?
+            ORDER BY id DESC LIMIT 1
+        """, (sensor_id,))
+        fila = cursor.fetchone()
+
+    if not fila:
+        return "Mai ha fallat!"
+
+    ultima_falla = datetime.strptime(fila["data_hora"], "%Y-%m-%d %H:%M:%S")
+    diferencia = datetime.now() - ultima_falla
+
+    segons_total = int(diferencia.total_seconds())
+    hores = segons_total // 3600
+    minuts = (segons_total % 3600) // 60
+    segons = segons_total % 60
+
+    return f"{hores}h {minuts}m {segons}s"
